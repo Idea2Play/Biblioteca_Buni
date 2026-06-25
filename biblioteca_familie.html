@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biblioteca Familiei</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --parchment: #F0EBE1;
+    --ink: #1C1812;
+    --ink-light: #5C5548;
+    --ink-faint: #9C9488;
+    --spine: #7C4B2A;
+    --spine-light: #A8693F;
+    --spine-pale: #F5EDE4;
+    --accent: #3B6E52;
+    --accent-pale: #E4F0EA;
+    --border: #DDD8CF;
+    --shadow: 0 1px 3px rgba(28,24,18,0.08);
+    --shadow-md: 0 4px 12px rgba(28,24,18,0.10);
+    --radius: 8px;
+    --font-display: 'Lora', serif;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--font-body); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    padding: 18px 20px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-icon { font-size: 22px; }
+  .header-title { font-family: var(--font-display); font-size: 18px; color: #FAF7F2; font-weight: 600; letter-spacing: 0.01em; }
+  .header-sub { font-size: 11px; color: var(--ink-faint); margin-top: 1px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .lang-btn {
+    font-size: 11px; font-family: var(--font-body); font-weight: 500;
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 20px;
+    padding: 5px 12px; background: transparent; cursor: pointer;
+    color: #FAF7F2; letter-spacing: 0.06em; transition: background 0.15s;
+  }
+  .lang-btn:hover { background: rgba(255,255,255,0.1); }
+
+  /* SEARCH + FILTERS */
+  .controls { background: var(--parchment); border-bottom: 1px solid var(--border); padding: 12px 16px 0; }
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-wrap input {
+    width: 100%; padding: 9px 12px 9px 36px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: white; font-size: 14px; color: var(--ink);
+    font-family: var(--font-body); outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--spine-light); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.4; pointer-events: none; }
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 5px 13px; border-radius: 20px; font-size: 12px;
+    white-space: nowrap; cursor: pointer; border: 1px solid var(--border);
+    background: white; color: var(--ink-light); font-family: var(--font-body);
+    font-weight: 500; transition: all 0.15s; flex-shrink: 0;
+  }
+  .chip:hover { border-color: var(--spine-light); color: var(--spine); }
+  .chip.active { background: var(--spine); color: white; border-color: var(--spine); }
+
+  /* STATS */
+  .stats { display: flex; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .stat { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; flex: 1; }
+  .stat-val { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--spine); }
+  .stat-label { font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 1px; }
+
+  /* BOOK LIST */
+  .books { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .book-card {
+    background: white; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; display: flex; gap: 12px; cursor: pointer;
+    box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .book-card:hover { box-shadow: var(--shadow-md); border-color: var(--spine-light); }
+  .book-spine {
+    width: 46px; height: 64px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .book-info { flex: 1; min-width: 0; }
+  .book-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book-author { font-size: 12px; color: var(--ink-light); margin-top: 2px; font-style: italic; }
+  .book-notes { font-size: 11px; color: var(--ink-faint); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book-meta { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500; letter-spacing: 0.02em; }
+  .badge-genre { background: var(--spine-pale); color: var(--spine); }
+  .badge-year { background: var(--parchment); color: var(--ink-faint); }
+  .badge-lang { background: var(--accent-pale); color: var(--accent); }
+
+  /* EMPTY / LOADING */
+  .empty { text-align: center; padding: 50px 20px; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { color: var(--ink-light); font-size: 14px; line-height: 1.6; }
+  .loading { text-align: center; padding: 40px; color: var(--ink-faint); font-size: 14px; }
+
+  /* FAB */
+  .fab {
+    position: fixed; bottom: 22px; right: 18px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--spine); color: white; border: none;
+    font-size: 26px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(124,75,42,0.35);
+    transition: background 0.15s, transform 0.1s;
+    z-index: 40;
+  }
+  .fab:hover { background: var(--spine-light); transform: scale(1.05); }
+  .fab:active { transform: scale(0.97); }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(28,24,18,0.5); z-index: 100;
+    align-items: flex-end; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--cream); border-radius: 16px 16px 0 0;
+    padding: 20px 18px 36px; width: 100%; max-width: 540px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 16px; }
+  .modal h2 { font-family: var(--font-display); font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 16px; }
+  .form-group { margin-bottom: 13px; }
+  .form-group label { font-size: 11px; font-weight: 600; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: white; font-size: 14px; color: var(--ink);
+    font-family: var(--font-body); outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-group textarea { resize: vertical; min-height: 72px; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--spine-light); }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+  .btn-row { display: flex; gap: 8px; margin-top: 18px; }
+  .btn-primary {
+    flex: 1; padding: 11px; background: var(--spine); color: white;
+    border: none; border-radius: var(--radius); font-size: 14px;
+    font-family: var(--font-body); font-weight: 600; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--spine-light); }
+  .btn-cancel {
+    flex: 0.6; padding: 11px; background: white; color: var(--ink-light);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 14px; font-family: var(--font-body); cursor: pointer;
+  }
+  .btn-danger {
+    flex: 0.6; padding: 11px; background: #FDECEA; color: #C0392B;
+    border: 1px solid #F5C6C2; border-radius: var(--radius);
+    font-size: 14px; font-family: var(--font-body); cursor: pointer;
+  }
+
+  /* DETAIL MODAL */
+  .detail-cover { width: 72px; height: 100px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; }
+  .detail-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; text-align: center; color: var(--ink); }
+  .detail-author { font-size: 13px; color: var(--ink-light); text-align: center; margin-top: 4px; font-style: italic; }
+  .detail-table { width: 100%; margin-top: 16px; border-top: 1px solid var(--border); font-size: 13px; }
+  .detail-table tr td { padding: 10px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .detail-table tr td:first-child { color: var(--ink-faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; width: 38%; padding-top: 12px; }
+  .detail-notes { background: var(--parchment); border-radius: var(--radius); padding: 10px 12px; margin-top: 14px; font-size: 13px; color: var(--ink-light); font-style: italic; line-height: 1.5; }
+  .detail-notes-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); margin-bottom: 4px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: white; padding: 9px 18px;
+    border-radius: 20px; font-size: 13px; z-index: 200;
+    opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* SPINNER */
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 400px) {
+    .form-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="header-icon">📚</span>
+    <div>
+      <div class="header-title" id="h-title">Biblioteca Familiei</div>
+      <div class="header-sub" id="h-sub">biblioteca noastră digitală</div>
+    </div>
+  </div>
+  <button class="lang-btn" onclick="toggleLang()" id="lang-btn">EN</button>
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Caută titlu, autor..." oninput="renderBooks()" />
+  </div>
+  <div class="filters" id="filters"></div>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="books" id="books-list"><div class="loading" id="loading-msg">Se încarcă biblioteca...</div></div>
+
+<button class="fab" onclick="openAddModal()" title="Adaugă carte">+</button>
+<div class="toast" id="toast"></div>
+
+<!-- ADD MODAL -->
+<div class="modal-bg" id="add-modal" onclick="bgClose(event,'add-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2 id="add-title-lbl">Adaugă carte nouă</h2>
+
+    <div class="form-group">
+      <label id="lbl-title">Titlu</label>
+      <input type="text" id="f-title" />
+    </div>
+    <div class="form-group">
+      <label id="lbl-author">Autor</label>
+      <input type="text" id="f-author" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label id="lbl-editor">Editura</label>
+        <input type="text" id="f-editor" />
+      </div>
+      <div class="form-group">
+        <label id="lbl-year">Anul</label>
+        <input type="number" id="f-year" min="1400" max="2025" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label id="lbl-genre">Gen</label>
+        <select id="f-genre">
+          <option value="">—</option>
+          <option>Roman</option><option>Poezie</option><option>Nuvele / Povestiri</option>
+          <option>Biografie</option><option>Istorie</option><option>Știință</option>
+          <option>Filozofie</option><option>Copii</option><option>SF / Fantasy</option>
+          <option>Thriller / Mister</option><option>Religie</option><option>Altele</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label id="lbl-lang">Limbă</label>
+        <select id="f-lang">
+          <option value="RO">Română</option>
+          <option value="EN">Engleză</option>
+          <option value="FR">Franceză</option>
+          <option value="DE">Germană</option>
+          <option value="IT">Italiană</option>
+          <option value="ES">Spaniolă</option>
+          <option value="?">Alta</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label id="lbl-notes">Note (culoare, volum, stare, orice detaliu util...)</label>
+      <textarea id="f-notes" placeholder="ex: copertă albastră, vol. II, lipsesc paginile 34-36..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeModal('add-modal')" id="btn-cancel">Anulează</button>
+      <button class="btn-primary" onclick="saveBook()" id="btn-save">Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="detail-modal" onclick="bgClose(event,'detail-modal')">
+  <div class="modal" id="detail-content"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, onSnapshot, query, orderBy }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCV0eMDiCZcSkZmk3OFBF-sdJtGmbMDMUA",
+    authDomain: "biblioteca-df9cf.firebaseapp.com",
+    projectId: "biblioteca-df9cf",
+    storageBucket: "biblioteca-df9cf.firebasestorage.app",
+    messagingSenderId: "214369864462",
+    appId: "1:214369864462:web:1ab434de948c71a540255f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const booksCol = collection(db, "carti");
+
+  // ── Expose to global scope ──
+  window._db = db;
+  window._booksCol = booksCol;
+  window._addDoc = addDoc;
+  window._deleteDoc = deleteDoc;
+  window._doc = doc;
+  window._onSnapshot = onSnapshot;
+  window._query = query;
+  window._orderBy = orderBy;
+
+  // ── Live listener ──
+  const q = query(booksCol, orderBy("createdAt", "desc"));
+  onSnapshot(q, (snap) => {
+    window._books = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderFilters();
+    renderStats();
+    renderBooks();
+    document.getElementById('loading-msg')?.remove();
+  }, (err) => {
+    console.error(err);
+    document.getElementById('loading-msg').textContent =
+      lang === 'RO' ? '⚠️ Eroare la conectare. Verifică internetul.' : '⚠️ Connection error. Check internet.';
+  });
+</script>
+
+<script>
+  // ── State ──
+  let lang = 'RO';
+  let activeGenre = 'Toate';
+  window._books = [];
+
+  const COVER_COLORS = [
+    ['#F5EDE4','#7C4B2A'],['#E4F0EA','#3B6E52'],['#EAE8F5','#4B3A8C'],
+    ['#FDF3E3','#8C6523'],['#E8F2F8','#2A5C7A'],['#FAE8F0','#8C2A52'],
+    ['#E8F5EE','#2A7A55'],['#F8EAE8','#7A3A2A']
+  ];
+  const GENRE_ICONS = {
+    'Roman':'📖','Poezie':'✍️','Nuvele / Povestiri':'📝','Biografie':'👤',
+    'Istorie':'🏛️','Știință':'🔬','Filozofie':'🤔','Copii':'🌈',
+    'SF / Fantasy':'🚀','Thriller / Mister':'🔍','Religie':'✝️','Altele':'📚',''  :'📚'
+  };
+
+  const T = {
+    RO: {
+      appTitle:'Biblioteca Familiei', appSub:'biblioteca noastră digitală',
+      search:'Caută titlu, autor...', all:'Toate',
+      addTitle:'Adaugă carte nouă', cancel:'Anulează', save:'Salvează',
+      totalBooks:'Cărți', genres:'Genuri',
+      noBooks:'Nicio carte adăugată încă.\nApasă + pentru a adăuga prima!',
+      noResults:'Niciun rezultat.',
+      lTitle:'Titlu', lAuthor:'Autor', lEditor:'Editura', lYear:'Anul',
+      lGenre:'Gen', lLang:'Limbă',
+      lNotes:'Note (culoare, volum, stare, orice detaliu util...)',
+      notesPlaceholder:'ex: copertă albastră, vol. II, lipsesc paginile 34-36...',
+      close:'Închide', delete:'Șterge',
+      confirmDelete:'Sigur vrei să ștergi această carte?',
+      saved:'Carte salvată!', deleted:'Carte ștearsă.',
+      errTitle:'Titlul este obligatoriu.',
+      loading:'Se încarcă biblioteca...',
+      tblAuthor:'Autor', tblEditor:'Editura', tblYear:'Anul',
+      tblGenre:'Gen', tblLang:'Limbă', tblNotes:'Note',
+    },
+    EN: {
+      appTitle:'Family Library', appSub:'our digital bookshelf',
+      search:'Search title, author...', all:'All',
+      addTitle:'Add a new book', cancel:'Cancel', save:'Save',
+      totalBooks:'Books', genres:'Genres',
+      noBooks:'No books yet.\nTap + to add the first one!',
+      noResults:'No results found.',
+      lTitle:'Title', lAuthor:'Author', lEditor:'Publisher', lYear:'Year',
+      lGenre:'Genre', lLang:'Language',
+      lNotes:'Notes (colour, volume, condition, any helpful detail...)',
+      notesPlaceholder:'e.g. blue cover, vol. II, pages 34-36 missing...',
+      close:'Close', delete:'Delete',
+      confirmDelete:'Are you sure you want to delete this book?',
+      saved:'Book saved!', deleted:'Book deleted.',
+      errTitle:'Title is required.',
+      loading:'Loading library...',
+      tblAuthor:'Author', tblEditor:'Publisher', tblYear:'Year',
+      tblGenre:'Genre', tblLang:'Language', tblNotes:'Notes',
+    }
+  };
+  function t(k) { return T[lang][k] || k; }
+
+  function toggleLang() {
+    lang = lang === 'RO' ? 'EN' : 'RO';
+    document.getElementById('lang-btn').textContent = lang === 'RO' ? 'EN' : 'RO';
+    document.getElementById('h-title').textContent = t('appTitle');
+    document.getElementById('h-sub').textContent = t('appSub');
+    document.getElementById('search-input').placeholder = t('search');
+    document.getElementById('add-title-lbl').textContent = t('addTitle');
+    document.getElementById('lbl-title').textContent = t('lTitle');
+    document.getElementById('lbl-author').textContent = t('lAuthor');
+    document.getElementById('lbl-editor').textContent = t('lEditor');
+    document.getElementById('lbl-year').textContent = t('lYear');
+    document.getElementById('lbl-genre').textContent = t('lGenre');
+    document.getElementById('lbl-lang').textContent = t('lLang');
+    document.getElementById('lbl-notes').textContent = t('lNotes');
+    document.getElementById('f-notes').placeholder = t('notesPlaceholder');
+    document.getElementById('btn-cancel').textContent = t('cancel');
+    document.getElementById('btn-save').textContent = t('save');
+    renderFilters(); renderStats(); renderBooks();
+  }
+
+  function getGenres() {
+    return [...new Set(window._books.map(b => b.genre).filter(Boolean))].sort();
+  }
+
+  function coverStyle(b) {
+    const i = (b.colorIdx || 0) % COVER_COLORS.length;
+    return `background:${COVER_COLORS[i][0]};color:${COVER_COLORS[i][1]}`;
+  }
+
+  function renderFilters() {
+    const genres = getGenres();
+    const all = t('all');
+    if (activeGenre !== 'Toate' && activeGenre !== 'All' && !genres.includes(activeGenre)) activeGenre = all;
+    document.getElementById('filters').innerHTML =
+      `<span class="chip ${activeGenre===all||activeGenre==='Toate'?'active':''}" onclick="setGenre('${all}')">${all}</span>`
+      + genres.map(g => `<span class="chip ${activeGenre===g?'active':''}" onclick="setGenre('${g}')">${g}</span>`).join('');
+  }
+
+  function setGenre(g) { activeGenre = g; renderFilters(); renderBooks(); }
+
+  function renderStats() {
+    document.getElementById('stats').innerHTML = `
+      <div class="stat"><div class="stat-val">${window._books.length}</div><div class="stat-label">${t('totalBooks')}</div></div>
+      <div class="stat"><div class="stat-val">${getGenres().length}</div><div class="stat-label">${t('genres')}</div></div>
+    `;
+  }
+
+  function getFiltered() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const all = ['Toate','All'];
+    return window._books.filter(b => {
+      const gm = all.includes(activeGenre) || b.genre === activeGenre;
+      const sm = !q || (b.title||'').toLowerCase().includes(q) || (b.author||'').toLowerCase().includes(q);
+      return gm && sm;
+    });
+  }
+
+  function renderBooks() {
+    const list = document.getElementById('books-list');
+    const filtered = getFiltered();
+    if (!filtered.length) {
+      const msg = window._books.length === 0 ? t('noBooks') : t('noResults');
+      list.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">${msg.replace('\n','<br>')}</div></div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(b => `
+      <div class="book-card" onclick="openDetail('${b.id}')">
+        <div class="book-spine" style="${coverStyle(b)}">${GENRE_ICONS[b.genre]||'📚'}</div>
+        <div class="book-info">
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">${b.author||''}</div>
+          ${b.notes ? `<div class="book-notes">💬 ${b.notes}</div>` : ''}
+          <div class="book-meta">
+            ${b.genre ? `<span class="badge badge-genre">${b.genre}</span>` : ''}
+            ${b.year ? `<span class="badge badge-year">${b.year}</span>` : ''}
+            ${b.lang ? `<span class="badge badge-lang">${b.lang}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openAddModal() {
+    ['f-title','f-author','f-editor','f-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-year').value = '';
+    document.getElementById('f-genre').value = '';
+    document.getElementById('f-lang').value = 'RO';
+    document.getElementById('add-modal').classList.add('open');
+  }
+
+  async function saveBook() {
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) { alert(t('errTitle')); return; }
+    const btn = document.getElementById('btn-save');
+    btn.innerHTML = `<span class="spinner"></span>${lang==='RO'?'Se salvează...':'Saving...'}`;
+    btn.disabled = true;
+    try {
+      await window._addDoc(window._booksCol, {
+        title,
+        author: document.getElementById('f-author').value.trim(),
+        editor: document.getElementById('f-editor').value.trim(),
+        year: document.getElementById('f-year').value || '',
+        genre: document.getElementById('f-genre').value,
+        lang: document.getElementById('f-lang').value,
+        notes: document.getElementById('f-notes').value.trim(),
+        colorIdx: Math.floor(Math.random() * COVER_COLORS.length),
+        createdAt: Date.now()
+      });
+      closeModal('add-modal');
+      showToast(t('saved'));
+    } catch(e) {
+      alert('Eroare: ' + e.message);
+    }
+    btn.innerHTML = t('save');
+    btn.disabled = false;
+  }
+
+  function openDetail(id) {
+    const b = window._books.find(x => x.id === id);
+    if (!b) return;
+    const rows = [
+      [t('tblAuthor'), b.author],
+      [t('tblEditor'), b.editor],
+      [t('tblYear'), b.year],
+      [t('tblGenre'), b.genre],
+      [t('tblLang'), b.lang],
+    ].filter(r => r[1]).map(r =>
+      `<tr><td>${r[0]}</td><td style="color:var(--ink);text-align:right;font-weight:500">${r[1]}</td></tr>`
+    ).join('');
+    document.getElementById('detail-content').innerHTML = `
+      <div class="modal-handle"></div>
+      <div class="detail-cover" style="${coverStyle(b)}">${GENRE_ICONS[b.genre]||'📚'}</div>
+      <div class="detail-title">${b.title}</div>
+      <div class="detail-author">${b.author||''}</div>
+      <table class="detail-table">${rows}</table>
+      ${b.notes ? `<div class="detail-notes"><div class="detail-notes-label">${t('tblNotes')}</div>${b.notes}</div>` : ''}
+      <div class="btn-row" style="margin-top:18px">
+        <button class="btn-cancel" onclick="closeModal('detail-modal')">${t('close')}</button>
+        <button class="btn-danger" onclick="deleteBook('${b.id}')">${t('delete')}</button>
+      </div>
+    `;
+    document.getElementById('detail-modal').classList.add('open');
+  }
+
+  async function deleteBook(id) {
+    if (!confirm(t('confirmDelete'))) return;
+    try {
+      await window._deleteDoc(window._doc(window._db, 'carti', id));
+      closeModal('detail-modal');
+      showToast(t('deleted'));
+    } catch(e) { alert('Eroare: ' + e.message); }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function bgClose(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
